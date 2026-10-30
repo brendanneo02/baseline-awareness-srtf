@@ -1,8 +1,8 @@
 The purpose of this repository is to  have a Security Regression Testing Framework (SRTF) that is being made into practical based on the report planning from Capstone Project 1
 
-Below are the steps required for this framework to function. 
+Below are the steps required for this framework to function.
 
-To ensure that python scripts are working
+To initialize .venv
 1. cd /Users/brendangoh/VSCode_Projects/CapstoneProject/baseline-awareness-srtf
 2. type "source .venv/bin/activate"
 

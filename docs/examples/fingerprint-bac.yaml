@@ -1,0 +1,14 @@
+id: VULN-DVWA-BAC-001
+target: dvwa
+endpoint: /vulnerabilities/authbypass/
+method: GET
+vulnerability_class: broken_access_control
+severity: high
+payload: "user_id=2"
+detection:
+  type: status_code
+  value: "200"
+status: open
+source_scanner: manual
+created_at: 2026-10-20T10:10:00Z
+last_verified_at: 2026-10-20T10:10:00Z

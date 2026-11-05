@@ -1,0 +1,21 @@
+id: VULN-DVWA-XSS-001
+target: dvwa
+endpoint: /vulnerabilities/xss_r/
+method: GET
+vulnerability_class: xss
+severity: medium
+payload: "name=<script>alert('xss')</script>"
+detection:
+  type: response_contains
+  value: "<script>alert('xss')</script>"
+status: open
+source_scanner: manual
+created_at: 2026-10-20T10:05:00Z
+last_verified_at: 2026-10-20T10:05:00Z
+
+## limitation: the current schema assumes a single request reproduces the vulnerability, 
+## but broken access control usually needs a session context (you have to be logged in as a specific user first).
+
+## The first option is to add an optional preconditions field to the schema (for example, an authentication step that must run before the detection request). 
+## The second option is to scope your initial prototype to vulnerabilities that a single request can reproduce, and handle session-dependent cases in a later iteration 
+## (which aligns with the minimum-viable-configuration fallback in your Risk R1).

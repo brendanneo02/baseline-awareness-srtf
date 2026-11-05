@@ -1,0 +1,14 @@
+id: VULN-DVWA-SQLI-001
+target: dvwa
+endpoint: /vulnerabilities/sqli/
+method: GET
+vulnerability_class: sqli
+severity: high
+payload: "id=1' OR '1'='1&Submit=Submit"
+detection:
+  type: response_contains
+  value: "First name:"
+status: open
+source_scanner: manual
+created_at: 2026-10-20T10:00:00Z
+last_verified_at: 2026-10-20T10:00:00Z

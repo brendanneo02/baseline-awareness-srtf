@@ -39,4 +39,4 @@ confirms it, and metadata describing its class, severity, and current status.
   the vulnerability (e.g. an access-control check that should return 403 but
   returns 200).
 - **timing** — the response is delayed beyond a threshold, used for time-based
-  blind injection where no visible output is returned.
+  blind injection where no visible output is returned. 

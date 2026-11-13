@@ -1,4 +1,4 @@
-"""Tests for the reporting component."""
+# Tests for the reporting component
 
 from framework.regression.engine import (
     ClassifiedFinding,

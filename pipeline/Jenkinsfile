@@ -1,0 +1,91 @@
+pipeline {
+    agent any
+
+    environment {
+        // Fixed host folder reachable by both Jenkins and sibling containers.
+        PIPELINE_DIR = "/Users/brendangoh/srtf-pipeline"
+        TARGET       = "dvwa"
+        // DVWA is reachable from a sibling container via host.docker.internal.
+        TARGET_URL   = "http://host.docker.internal:8080"
+    }
+
+    stages {
+        stage('Prepare') {
+            steps {
+                echo "Preparing pipeline working directories..."
+                sh '''
+                    mkdir -p "${PIPELINE_DIR}/db" \
+                             "${PIPELINE_DIR}/scans" \
+                             "${PIPELINE_DIR}/reports"
+                '''
+            }
+        }
+
+        stage('Scan') {
+            steps {
+                echo "Running ZAP baseline scan against ${TARGET_URL}..."
+                sh '''
+                    docker run --rm \
+                      -v "${PIPELINE_DIR}/scans:/zap/wrk/:rw" \
+                      ghcr.io/zaproxy/zaproxy:stable \
+                      zap-baseline.py \
+                      -t "${TARGET_URL}" \
+                      -J zap-report.json || true
+                '''
+            }
+        }
+
+        stage('Validate') {
+            steps {
+                echo "Running baseline-aware regression validation..."
+                script {
+                    def exitCode = sh(
+                        returnStatus: true,
+                        script: '''
+                            docker run --rm \
+                              -v "${PIPELINE_DIR}/scans:/scans:ro" \
+                              -v "${PIPELINE_DIR}/db:/db" \
+                              -v "${PIPELINE_DIR}/reports:/out" \
+                              srtf-framework:latest \
+                              --scanner zap \
+                              --report /scans/zap-report.json \
+                              --target "${TARGET}" \
+                              --db /db/baseline.sqlite3 \
+                              --out /out
+                        '''
+                    )
+                    // Record the result for the post section.
+                    env.VALIDATION_EXIT = "${exitCode}"
+                    if (exitCode == 1) {
+                        echo "Security regression detected."
+                    } else if (exitCode != 0) {
+                        error("Pipeline run failed with exit code ${exitCode}.")
+                    }
+                }
+            }
+        }
+
+        stage('Archive') {
+            steps {
+                echo "Archiving regression reports..."
+                sh '''
+                    cp "${PIPELINE_DIR}/reports/"*.md "${WORKSPACE}/" 2>/dev/null || true
+                    cp "${PIPELINE_DIR}/reports/"*.txt "${WORKSPACE}/" 2>/dev/null || true
+                '''
+                archiveArtifacts artifacts: '*.md, *.txt',
+                                 allowEmptyArchive: true
+            }
+        }
+    }
+
+    post {
+        always {
+            script {
+                if (env.VALIDATION_EXIT == "1") {
+                    echo "Build marked FAILED: security regression detected."
+                    currentBuild.result = 'FAILURE'
+                }
+            }
+        }
+    }
+}

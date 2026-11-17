@@ -51,10 +51,10 @@ def run(scanner, report_path, target, db_path, out_dir,
             # Still write a report for the record.
             results = validate(fingerprints, target, scanner, store)
         else:
-            results = validate(fingerprints, target, scanner, store)
             # Add any genuinely new fingerprints into the baseline so they
             # are tracked from now on.
             store.add_fingerprints(fingerprints)
+            results = validate(fingerprints, target, scanner, store)
 
         counts = summarise(results)
         regressions = counts.get(SECURITY_REGRESSION, 0)

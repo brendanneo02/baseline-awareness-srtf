@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS scan_runs (
 CREATE TABLE IF NOT EXISTS scan_results (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     scan_run_id INTEGER NOT NULL REFERENCES scan_runs(id),
-    fingerprint_id TEXT REFERENCES fingerprints(id),
+    fingerprint_id TEXT,
     classification TEXT NOT NULL,
     detected_at TEXT NOT NULL,
     raw_evidence TEXT

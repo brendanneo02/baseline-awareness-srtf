@@ -1,0 +1,10 @@
+.venv/
+.git/
+.pytest_cache/
+__pycache__/
+*.sqlite3
+results/
+scratch/
+docs/
+testbeds/
+.DS_Store

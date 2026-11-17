@@ -2,22 +2,18 @@ pipeline {
     agent any
 
     environment {
-        // Fixed host folder reachable by both Jenkins and sibling containers.
         PIPELINE_DIR = "/Users/brendangoh/srtf-pipeline"
         TARGET       = "dvwa"
-        // DVWA is reachable from a sibling container via host.docker.internal.
         TARGET_URL   = "http://host.docker.internal:8080"
     }
 
     stages {
         stage('Prepare') {
             steps {
-                echo "Preparing pipeline working directories..."
-                sh '''
-                    mkdir -p "${PIPELINE_DIR}/db" \
-                             "${PIPELINE_DIR}/scans" \
-                             "${PIPELINE_DIR}/reports"
-                '''
+                echo "Using host pipeline directory ${PIPELINE_DIR}"
+                // Working folders are created on the host beforehand.
+                // The sibling containers mount them directly, so there is
+                // nothing to create from inside the Jenkins container.
             }
         }
 
@@ -54,7 +50,6 @@ pipeline {
                               --out /out
                         '''
                     )
-                    // Record the result for the post section.
                     env.VALIDATION_EXIT = "${exitCode}"
                     if (exitCode == 1) {
                         echo "Security regression detected."
@@ -67,13 +62,13 @@ pipeline {
 
         stage('Archive') {
             steps {
-                echo "Archiving regression reports..."
+                echo "Printing report location (artefacts live on the host)..."
                 sh '''
-                    cp "${PIPELINE_DIR}/reports/"*.md "${WORKSPACE}/" 2>/dev/null || true
-                    cp "${PIPELINE_DIR}/reports/"*.txt "${WORKSPACE}/" 2>/dev/null || true
+                    docker run --rm \
+                      -v "${PIPELINE_DIR}/reports:/reports:ro" \
+                      alpine:latest \
+                      sh -c "echo '--- Report contents ---'; cat /reports/regression-report.txt || true"
                 '''
-                archiveArtifacts artifacts: '*.md, *.txt',
-                                 allowEmptyArchive: true
             }
         }
     }

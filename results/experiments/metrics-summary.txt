@@ -1,0 +1,30 @@
+==================================================================
+PER-SCENARIO RESULTS
+==================================================================
+Run Scenario                  Target                  Correct 
+------------------------------------------------------------------
+1   detection                 sqli                    YES     
+2   persistence               sqli                    YES     
+3   remediation               sqli                    YES     
+4   regression                sqli                    YES     
+5   newvuln                   xss                     YES     
+6   detection                 xss                     YES     
+7   persistence               xss                     YES     
+8   remediation               xss                     YES     
+9   regression                xss                     YES     
+10  newvuln                   broken_access_control   YES     
+11  detection                 broken_access_control   YES     
+12  persistence               broken_access_control   YES     
+13  remediation               broken_access_control   YES     
+14  regression                broken_access_control   YES     
+15  newvuln-shared-baseline   sqli                    YES     
+
+==================================================================
+EVALUATION METRICS
+==================================================================
+  Detection rate             100.0%  (11/11 present vulns detected)
+  Regression detection rate  100.0%  (3/3 regressions flagged)
+  False-positive rate          0.0%  (0/12 false regressions)
+  Execution time (avg scan)     20 ms
+  Regression coverage        100.0%  (3/3 remediated re-verified)
+==================================================================

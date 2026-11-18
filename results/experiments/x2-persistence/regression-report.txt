@@ -1,0 +1,20 @@
+============================================================
+SECURITY REGRESSION REPORT
+============================================================
+Target:    dvwa
+Scanner:   nuclei
+Generated: 2026-11-18 11:52:07 UTC
+
+No security regressions detected.
+
+Summary:
+  Security Regressions   0
+  New Vulnerabilities    0
+  Still Open             1
+  Persistent Fixes       0
+  Disappeared            0
+
+Still Open (1):
+  - [xss] http://localhost:8080/vulnerabilities/xss_r/?name=%3Cscript%3Ealert(1)%3C%2Fscript%3E
+    id: VULN-DVWA-XSS-DDF98341
+    Known vulnerability still present.

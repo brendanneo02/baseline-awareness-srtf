@@ -8,3 +8,5 @@ venv/
 *.db
 results/raw/
 .vscode/settings.json
+results/**/*.sqlite3
+results/experiments/*-scan.jsonl

@@ -1,0 +1,28 @@
+id: dvwa-bac-low
+
+info:
+  name: DVWA Broken Access Control - File Inclusion (Low)
+  author: brendan
+  severity: high
+  description: >
+    Detects the broken access control vulnerability on DVWA's low-security
+    File Inclusion page, which permits unauthorised retrieval of local system
+    files via path traversal. A response containing the contents of
+    /etc/passwd indicates the access-control restriction was not enforced.
+  tags: access-control,bac,lfi,dvwa
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/vulnerabilities/fi/?page=/etc/passwd"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "root:x:0:0"
+
+      - type: status
+        status:
+          - 200

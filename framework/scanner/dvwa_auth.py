@@ -1,16 +1,9 @@
-"""Authenticate to DVWA and return a valid session cookie string.
-
-Uses explicit session pinning: fetch the login page for a CSRF token and its
-PHPSESSID, post credentials with that exact session pinned, and return the
-authenticated PHPSESSID plus security=low as a cookie header value for Nuclei.
-"""
-
 import re
 import sys
 import requests
 
 
-def get_cookie(base="http://localhost:8080", user="admin", password="password"):
+def get_cookie(base="http://localhost:8080", user="admin", password="password", security="low"):
     """Log in to DVWA and return a 'PHPSESSID security=low' cookie string."""
     # 1. GET the login page (plain request) for the token and its PHPSESSID.
     r1 = requests.get(f"{base}/login.php")
@@ -45,12 +38,14 @@ def get_cookie(base="http://localhost:8080", user="admin", password="password"):
     # 3. DVWA may regenerate the session on login; use the new one if issued.
     auth_sessid = r2.cookies.get("PHPSESSID") or phpsessid
 
-    return f"PHPSESSID={auth_sessid}; security=low"
+    return f"PHPSESSID={auth_sessid}; security={security}"
 
 
 if __name__ == "__main__":
+    import sys
+    level = sys.argv[1] if len(sys.argv) > 1 else "low"
     try:
-        print(get_cookie())
+        print(get_cookie(security=level))
     except RuntimeError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(1)

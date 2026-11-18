@@ -1,0 +1,20 @@
+============================================================
+SECURITY REGRESSION REPORT
+============================================================
+Target:    dvwa
+Scanner:   nuclei
+Generated: 2026-11-18 11:37:44 UTC
+
+No security regressions detected.
+
+Summary:
+  Security Regressions   0
+  New Vulnerabilities    0
+  Still Open             1
+  Persistent Fixes       0
+  Disappeared            0
+
+Still Open (1):
+  - [sqli] http://localhost:8080/vulnerabilities/sqli/?id=1'+OR+'1'%3D'1&Submit=Submit
+    id: VULN-DVWA-SQLI-46941D6B
+    Known vulnerability still present.

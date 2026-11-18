@@ -1,0 +1,27 @@
+id: dvwa-xss-reflected-low
+
+info:
+  name: DVWA Reflected XSS (Low)
+  author: brendan
+  severity: medium
+  description: >
+    Detects the reflected cross-site scripting vulnerability on DVWA's
+    low-security reflected XSS page by submitting a script payload and
+    matching it reflected unescaped in the response body.
+  tags: xss,dvwa
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/vulnerabilities/xss_r/?name=%3Cscript%3Ealert(1)%3C%2Fscript%3E"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "<script>alert(1)</script>"
+
+      - type: status
+        status:
+          - 200

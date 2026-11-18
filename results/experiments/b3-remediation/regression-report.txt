@@ -1,0 +1,20 @@
+============================================================
+SECURITY REGRESSION REPORT
+============================================================
+Target:    dvwa
+Scanner:   nuclei
+Generated: 2026-11-18 11:59:18 UTC
+
+No security regressions detected.
+
+Summary:
+  Security Regressions   0
+  New Vulnerabilities    0
+  Still Open             0
+  Persistent Fixes       0
+  Disappeared            1
+
+Disappeared (1):
+  - [broken_access_control] http://localhost:8080/vulnerabilities/fi/?page=/etc/passwd
+    id: VULN-DVWA-BROKEN_ACCESS_CONTROL-B73C6919
+    Previously open vulnerability not detected this scan.

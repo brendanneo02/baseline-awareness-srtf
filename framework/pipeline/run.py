@@ -32,7 +32,7 @@ def _parse(scanner, report_path, target):
 
 
 def run(scanner, report_path, target, db_path, out_dir,
-        fail_on_regression=True):
+        fail_on_regression=True, validate_first=False):
     """Execute one full validation pass. Returns an exit code."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -51,10 +51,12 @@ def run(scanner, report_path, target, db_path, out_dir,
             # Still write a report for the record.
             results = validate(fingerprints, target, scanner, store)
         else:
-            # Add any genuinely new fingerprints into the baseline so they
-            # are tracked from now on.
-            store.add_fingerprints(fingerprints)
-            results = validate(fingerprints, target, scanner, store)
+            if validate_first:
+                results = validate(fingerprints, target, scanner, store)
+                store.add_fingerprints(fingerprints)
+            else:
+                store.add_fingerprints(fingerprints)
+                results = validate(fingerprints, target, scanner, store)
 
         counts = summarise(results)
         regressions = counts.get(SECURITY_REGRESSION, 0)
@@ -91,6 +93,8 @@ def main():
                     help="Directory for report artefacts.")
     ap.add_argument("--no-fail-on-regression", action="store_true",
                     help="Report regressions but do not exit non-zero.")
+    ap.add_argument("--validate-first", action="store_true",
+                    help="Validate before adding new fingerprints to baseline.")
     args = ap.parse_args()
 
     try:
@@ -101,6 +105,7 @@ def main():
             db_path=args.db,
             out_dir=args.out,
             fail_on_regression=not args.no_fail_on_regression,
+            validate_first=args.validate_first,
         )
         sys.exit(code)
     except Exception as exc:

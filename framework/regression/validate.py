@@ -7,7 +7,7 @@ from framework.baseline.store import BaselineStore
 
 
 def validate(current_fingerprints, target, scanner,
-             store, pipeline_build_id=""):
+             store, pipeline_build_id="", scenario_label=""):
     """Classify a current scan against the baseline and log the results.
 
     Marks reappeared remediated vulnerabilities as 'regressed' in the baseline,
@@ -18,7 +18,8 @@ def validate(current_fingerprints, target, scanner,
     baseline = store.get_baseline(target)
     results = classify_scan(current_fingerprints, baseline)
 
-    run_id = store.start_scan_run(target, scanner, pipeline_build_id)
+    run_id = store.start_scan_run(target, scanner, pipeline_build_id,
+                                  scenario_label)
     for finding in results:
         store.record_result(
             run_id, finding.fingerprint_id,

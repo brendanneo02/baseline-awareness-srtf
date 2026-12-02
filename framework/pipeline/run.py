@@ -32,7 +32,7 @@ def _parse(scanner, report_path, target):
 
 
 def run(scanner, report_path, target, db_path, out_dir,
-        fail_on_regression=True, validate_first=False):
+        fail_on_regression=True, validate_first=False, scenario_label=""):
     """Execute one full validation pass. Returns an exit code."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -49,14 +49,14 @@ def run(scanner, report_path, target, db_path, out_dir,
             print(f"[pipeline] No existing baseline for '{target}'. "
                   f"Established baseline with {inserted} fingerprint(s).")
             # Still write a report for the record.
-            results = validate(fingerprints, target, scanner, store)
+            results = validate(fingerprints, target, scanner, store, scenario_label=scenario_label)
         else:
             if validate_first:
-                results = validate(fingerprints, target, scanner, store)
+                results = validate(fingerprints, target, scanner, store, scenario_label=scenario_label)
                 store.add_fingerprints(fingerprints)
             else:
                 store.add_fingerprints(fingerprints)
-                results = validate(fingerprints, target, scanner, store)
+                results = validate(fingerprints, target, scanner, store, scenario_label=scenario_label)
 
         counts = summarise(results)
         regressions = counts.get(SECURITY_REGRESSION, 0)
@@ -95,6 +95,8 @@ def main():
                     help="Report regressions but do not exit non-zero.")
     ap.add_argument("--validate-first", action="store_true",
                     help="Validate before adding new fingerprints to baseline.")
+    ap.add_argument("--scenario", default="",
+                    help="Scenario label stored on the run, e.g. sqli:regression.")
     args = ap.parse_args()
 
     try:
@@ -106,6 +108,7 @@ def main():
             out_dir=args.out,
             fail_on_regression=not args.no_fail_on_regression,
             validate_first=args.validate_first,
+            scenario_label=args.scenario,
         )
         sys.exit(code)
     except Exception as exc:

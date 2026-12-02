@@ -3,23 +3,25 @@
 # framework, and record the outcome. The baseline database persists across
 # runs so regressions can be detected.
 #
-# Usage: ./run_scenario.sh <label> <security_level> <template>
-#   label          a name for this run, e.g. "s1-baseline"
-#   security_level low | impossible
-#   template       path to the Nuclei template (or templates folder)
+# Usage: ./run_scenario.sh <label> <security_level> <template> [scenario_label]
+#   label           a name for this run, e.g. "s1-baseline"
+#   security_level  low | impossible
+#   template        path to the Nuclei template (or templates folder)
+#   scenario_label  category:type, e.g. sqli:regression (stored on the run)
 
 set -e
 
 LABEL="${1:?need a label}"
 SECURITY="${2:?need a security level (low|impossible)}"
 TEMPLATE="${3:-scratch/stage4/templates/dvwa-sqli.yaml}"
+SCENARIO="${4:-}"
 
 DB="results/experiments/experiment.sqlite3"
 SCAN_OUT="results/experiments/${LABEL}-scan.jsonl"
 REPORT_DIR="results/experiments/${LABEL}"
 
 echo "=============================================="
-echo "Scenario: ${LABEL}  (security=${SECURITY})"
+echo "Scenario: ${LABEL}  (security=${SECURITY}, scenario=${SCENARIO})"
 echo "=============================================="
 
 echo "[1] Authenticating at security=${SECURITY}..."
@@ -39,6 +41,7 @@ python -m framework.pipeline.run \
   --target dvwa \
   --db "${DB}" \
   --out "${REPORT_DIR}" \
+  --scenario "${SCENARIO}" \
   --no-fail-on-regression || true
 
 echo "[5] Scenario ${LABEL} complete. Report in ${REPORT_DIR}/"

@@ -1,5 +1,3 @@
-"""Baseline store: persists and retrieves vulnerability fingerprints."""
-
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,6 +26,12 @@ class BaselineStore:
     def _ensure_schema(self):
         with open(_SCHEMA) as f:
             self._conn.executescript(f.read())
+        # Defensive migration for DBs created before scenario_label existed.
+        cols = [r[1] for r in self._conn.execute(
+            "PRAGMA table_info(scan_runs)")]
+        if "scenario_label" not in cols:
+            self._conn.execute(
+                "ALTER TABLE scan_runs ADD COLUMN scenario_label TEXT")
         self._conn.commit()
 
     def close(self):
@@ -97,13 +101,14 @@ class BaselineStore:
     def mark_regressed(self, fingerprint_id) -> bool:
         return self.set_status(fingerprint_id, "regressed")
 
-    def start_scan_run(self, target, scanner, pipeline_build_id="") -> int:
+    def start_scan_run(self, target, scanner, pipeline_build_id="",
+                       scenario_label="") -> int:
         """Record the start of a scan run and return its row id."""
         cur = self._conn.execute(
             "INSERT INTO scan_runs "
-            "(pipeline_build_id, target, scanner, started_at) "
-            "VALUES (?, ?, ?, ?)",
-            (pipeline_build_id, target, scanner, _now_iso()),
+            "(pipeline_build_id, target, scanner, started_at, scenario_label) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (pipeline_build_id, target, scanner, _now_iso(), scenario_label),
         )
         self._conn.commit()
         return cur.lastrowid

@@ -13,7 +13,8 @@
 # (the framework recognises a known vuln rather than mis-flagging it as new).
 set -e
 
-DB="results/experiments/experiment.sqlite3"
+DB="${EXPERIMENT_DB:-results/experiments/experiment.sqlite3}"
+export EXPERIMENT_DB="$DB"
 SQLI="scratch/stage4/templates/dvwa-sqli.yaml"
 XSS="scratch/stage4/templates/dvwa-xss-reflected.yaml"
 BAC="scratch/stage4/templates/dvwa-bac.yaml"

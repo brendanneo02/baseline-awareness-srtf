@@ -1,0 +1,30 @@
+id: dvwa-auth-low
+
+info:
+  name: DVWA Authentication Weakness - Brute Force (Low)
+  author: brendan
+  severity: high
+  description: >
+    Detects the authentication weakness on DVWA's low-security brute-force
+    login, which accepts credential submission with no anti-automation or
+    anti-CSRF control. A successful login response for a known account
+    ("Welcome to the password protected area") indicates the protection is
+    absent. At the impossible security level a CSRF token is required, the
+    login fails, and the success string is not returned.
+  tags: auth,authentication,brute,dvwa
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/vulnerabilities/brute/?username=admin&password=password&Login=Login"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "Welcome to the password protected area"
+
+      - type: status
+        status:
+          - 200

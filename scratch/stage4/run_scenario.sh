@@ -16,7 +16,7 @@ SECURITY="${2:?need a security level (low|impossible)}"
 TEMPLATE="${3:-scratch/stage4/templates/dvwa-sqli.yaml}"
 SCENARIO="${4:-}"
 
-DB="results/experiments/experiment.sqlite3"
+DB="${EXPERIMENT_DB:-results/experiments/experiment.sqlite3}"
 SCAN_OUT="results/experiments/${LABEL}-scan.jsonl"
 REPORT_DIR="results/experiments/${LABEL}"
 

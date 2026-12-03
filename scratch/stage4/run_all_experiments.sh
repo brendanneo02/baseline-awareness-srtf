@@ -1,16 +1,5 @@
 #!/usr/bin/env bash
-# Run all 20 experimental scenarios (4 categories x 5 scenarios) into ONE
-# persistent experiment database, so the full history is available for metrics
-# and the dashboard. No resets between categories.
-#
-# Each run is tagged with a scenario label (class:type) stored on the scan run,
-# so metrics are graded by rule rather than hardcoded per run.
-#
-# Each category's "new vulnerability" run introduces the NEXT category, which is
-# genuinely absent from the baseline at that point, so xss, bac and auth are all
-# demonstrated as true new findings. The final new-vulnerability run re-introduces
-# sqli, which is already in the baseline, so it is honestly a persistence check
-# (the framework recognises a known vuln rather than mis-flagging it as new).
+
 set -e
 
 DB="${EXPERIMENT_DB:-results/experiments/experiment.sqlite3}"
@@ -51,7 +40,7 @@ mark_remediated() {
 }
 
 echo ""
-echo "=== SQLi category ==="
+echo "SQLi category"
 run  s1-baseline     low        "${SQLI}"  sqli:baseline
 run  s2-persistence  low        "${SQLI}"  sqli:persistence
 run  s3-remediation  impossible "${SQLI}"  sqli:remediation
@@ -60,7 +49,7 @@ run  s4-regression   low        "${SQLI}"  sqli:regression
 newvuln s5-newvuln "${XSS}"  xss:newvuln
 
 echo ""
-echo "=== XSS category ==="
+echo "XSS category"
 run  x1-baseline     low        "${XSS}"  xss:baseline
 run  x2-persistence  low        "${XSS}"  xss:persistence
 run  x3-remediation  impossible "${XSS}"  xss:remediation
@@ -69,7 +58,7 @@ run  x4-regression   low        "${XSS}"  xss:regression
 newvuln x5-newvuln "${BAC}"  broken_access_control:newvuln
 
 echo ""
-echo "=== Broken Access Control category ==="
+echo "Broken Access Control category"
 run  b1-baseline     low        "${BAC}"  broken_access_control:baseline
 run  b2-persistence  low        "${BAC}"  broken_access_control:persistence
 run  b3-remediation  impossible "${BAC}"  broken_access_control:remediation
@@ -78,7 +67,7 @@ run  b4-regression   low        "${BAC}"  broken_access_control:regression
 newvuln b5-newvuln "${AUTH}"  auth_weakness:newvuln
 
 echo ""
-echo "=== Authentication Weakness category ==="
+echo "Authentication Weakness category"
 run  a1-baseline     low        "${AUTH}"  auth_weakness:baseline
 run  a2-persistence  low        "${AUTH}"  auth_weakness:persistence
 run  a3-remediation  impossible "${AUTH}"  auth_weakness:remediation
@@ -87,6 +76,6 @@ run  a4-regression   low        "${AUTH}"  auth_weakness:regression
 newvuln a5-newvuln "${SQLI}"  sqli:persistence
 
 echo ""
-echo "### All 20 scenarios complete. Summary from database: ###"
+echo "All 20 scenarios complete. Summary from database:"
 sqlite3 "${DB}" "SELECT COUNT(*) || ' scan runs recorded' FROM scan_runs;"
 sqlite3 "${DB}" "SELECT id, scenario_label FROM scan_runs ORDER BY id;"

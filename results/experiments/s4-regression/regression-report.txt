@@ -3,7 +3,7 @@ SECURITY REGRESSION REPORT
 ============================================================
 Target:    dvwa
 Scanner:   nuclei
-Generated: 2026-11-18 11:39:13 UTC
+Generated: 2026-12-03 02:48:17 GMT+8
 
 !! 1 SECURITY REGRESSION(S) DETECTED !!
 

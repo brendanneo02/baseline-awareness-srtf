@@ -1,4 +1,4 @@
-"Parses an OWASP ZAP JSON report into Fingerprint objects."
+# To parse an OWASP ZAP JSON report into Fingerprint objects.
 
 import json
 import hashlib
@@ -43,7 +43,7 @@ def parse(report_path: str, target: str) -> list[Fingerprint]:
                 uri, method, evidence = "", "GET", name
 
             fp = Fingerprint(
-                id=_make_id(target, vuln_class, uri),
+                id=_make_id(target, vuln_class, uri, evidence),
                 target=target,
                 endpoint=uri,
                 method=method,

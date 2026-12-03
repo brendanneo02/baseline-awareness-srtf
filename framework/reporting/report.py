@@ -1,6 +1,6 @@
-"""Reporting component: turns classified findings into readable reports."""
+# Reporting component that turns classified findings into readable reports.
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 from framework.regression.engine import (
     NEW_VULNERABILITY, SECURITY_REGRESSION, PERSISTENT_FIX,
@@ -28,7 +28,7 @@ _LABELS = {
 
 
 def _now_iso():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    return datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S GMT+8")
 
 def summarise(results):
     """Return a dict mapping each classification to its count."""

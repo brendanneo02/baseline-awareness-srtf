@@ -1,5 +1,3 @@
-"""Demo: generate fingerprints from a sample scan and persist them."""
-
 import argparse
 import tempfile
 import os

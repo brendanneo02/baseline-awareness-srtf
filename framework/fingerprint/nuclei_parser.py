@@ -1,4 +1,4 @@
-"Parses a Nuclei JSONL report into Fingerprint objects."
+# To parse a Nuclei JSONL report into Fingerprint objects.
 
 import json
 import hashlib

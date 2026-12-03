@@ -60,6 +60,21 @@ def load_runs(db_path):
     return out
 
 
+def avg_duration_ms(db_path):
+    """Average measured validation-run duration in ms (None if unmeasured)."""
+    conn = sqlite3.connect(db_path)
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(scan_runs)")]
+    if "duration_ms" not in cols:
+        conn.close()
+        return None
+    row = conn.execute(
+        "SELECT AVG(duration_ms) FROM scan_runs "
+        "WHERE duration_ms IS NOT NULL"
+    ).fetchone()
+    conn.close()
+    return row[0]
+
+
 def main():
     if not Path(DB).exists():
         print(f"Database not found: {DB}")
@@ -93,6 +108,10 @@ def main():
     coverage = (100.0 * len(reg_correct) / len(regressions)
                 if regressions else 0)
 
+    exec_ms = avg_duration_ms(DB)
+    if exec_ms is None:
+        exec_ms = AVG_SCAN_MS
+
     print("=" * 78)
     print("PER-SCENARIO RESULTS")
     print("=" * 78)
@@ -113,7 +132,7 @@ def main():
           f"({len(reg_correct)}/{len(regressions)} regressions flagged)")
     print(f"  False-positive rate       {fp_rate:6.1f}%  "
           f"({len(false_positives)}/{len(non_regression)} false regressions)")
-    print(f"  Execution time (avg scan) {AVG_SCAN_MS:6.0f} ms")
+    print(f"  Execution time (avg run)  {exec_ms:6.2f} ms")
     print(f"  Regression coverage       {coverage:6.1f}%  "
           f"({len(reg_correct)}/{len(regressions)} remediated re-verified)")
     print("=" * 78)

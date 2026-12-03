@@ -1,4 +1,4 @@
-"Maps scanner-specific vulnerability names to the framework's four classes."
+# Maps scanner-specific vulnerability names to the framework's four classes.
 
 # The four vulnerability classes in scope for the project.
 SQLI = "sqli"

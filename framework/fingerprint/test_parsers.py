@@ -1,4 +1,4 @@
-"Tests for the fingerprint parsers using small synthetic inputs."
+# Tests for the fingerprint parsers using small synthetic inputs.
 
 import json
 import tempfile

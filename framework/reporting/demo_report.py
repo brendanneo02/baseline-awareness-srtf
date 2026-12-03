@@ -1,4 +1,4 @@
-"""Running the full pipeline and print a regression report."""
+# Running the full pipeline and printing a regression report.
 
 import argparse
 import tempfile

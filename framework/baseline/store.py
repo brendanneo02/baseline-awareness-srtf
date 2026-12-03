@@ -1,12 +1,12 @@
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 from framework.fingerprint.fingerprint import Fingerprint
 
 
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%dT%H:%M:%S+08:00")
 
 
 _DEFAULT_DB = Path(__file__).parent / "baseline.sqlite3"
@@ -32,6 +32,9 @@ class BaselineStore:
         if "scenario_label" not in cols:
             self._conn.execute(
                 "ALTER TABLE scan_runs ADD COLUMN scenario_label TEXT")
+        if "duration_ms" not in cols:
+            self._conn.execute(
+                "ALTER TABLE scan_runs ADD COLUMN duration_ms REAL")
         self._conn.commit()
 
     def close(self):
@@ -113,11 +116,12 @@ class BaselineStore:
         self._conn.commit()
         return cur.lastrowid
 
-    def complete_scan_run(self, scan_run_id):
-        """Stamp a scan run as completed."""
+    def complete_scan_run(self, scan_run_id, duration_ms=None):
+        """Stamp a scan run as completed, optionally recording its duration."""
         self._conn.execute(
-            "UPDATE scan_runs SET completed_at = ? WHERE id = ?",
-            (_now_iso(), scan_run_id),
+            "UPDATE scan_runs SET completed_at = ?, duration_ms = ? "
+            "WHERE id = ?",
+            (_now_iso(), duration_ms, scan_run_id),
         )
         self._conn.commit()
 

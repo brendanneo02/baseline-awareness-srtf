@@ -1,10 +1,13 @@
 import sqlite3
 import json
-from datetime import datetime, timezone
+import glob
+import os
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 DB = "results/experiments/experiment.sqlite3"
 OUT = "results/experiments/dashboard.html"
+ITER_DIR = "results/experiments/iterations"
 AVG_SCAN_MS = 20
 
 # Rule-based grading: each scenario TYPE has one expected classification,
@@ -69,6 +72,58 @@ def load_rows(db_path):
     return rows
 
 
+def load_dataset():
+    """Load rows from all iteration databases if present, else the single
+    experiment database. Each row is tagged with its iteration index."""
+    iter_dbs = sorted(
+        glob.glob(os.path.join(ITER_DIR, "iter-*.sqlite3")),
+        key=lambda p: int("".join(c for c in os.path.basename(p) if c.isdigit())
+                           or "0"),
+    )
+    if iter_dbs:
+        rows = []
+        for idx, db in enumerate(iter_dbs, 1):
+            for r in load_rows(db):
+                r["iteration"] = idx
+                rows.append(r)
+        return rows, len(iter_dbs), iter_dbs
+    if Path(DB).exists():
+        rows = load_rows(DB)
+        for r in rows:
+            r["iteration"] = 1
+        return rows, 1, [DB]
+    return [], 0, []
+
+
+def avg_duration_ms(db_paths):
+    """Average measured validation-run duration (ms) across the databases.
+
+    Older databases created before the duration_ms column are skipped."""
+    total, n = 0.0, 0
+    for db in db_paths:
+        conn = sqlite3.connect(db)
+        cols = [r[1] for r in conn.execute("PRAGMA table_info(scan_runs)")]
+        if "duration_ms" in cols:
+            for (d,) in conn.execute(
+                    "SELECT duration_ms FROM scan_runs "
+                    "WHERE duration_ms IS NOT NULL"):
+                total += d
+                n += 1
+        conn.close()
+    return total / n if n else None
+
+
+def per_iteration(rows):
+    """Return one metrics dict per iteration (each tagged with 'iteration')."""
+    out = []
+    for it in sorted({r["iteration"] for r in rows}):
+        sub = [r for r in rows if r["iteration"] == it]
+        _, m = compute(sub)
+        m["iteration"] = it
+        out.append(m)
+    return out
+
+
 def compute(rows):
     present = [r for r in rows if r["stype"] in PRESENT_TYPES]
     detected = [r for r in present if r["got"] in DETECTED]
@@ -94,19 +149,31 @@ def compute(rows):
     return rows, metrics
 
 
-def render(rows, m):
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+def render(rows, m, iter_rows, n_iterations):
+    now = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M GMT+8")
 
     # Build the scan-run table rows.
     table_rows = ""
-    for r in rows:
+    for seq, r in enumerate(rows, 1):
         badge = ("#1f9d55" if r["correct"] else "#e3342f")
         got = r["got"].replace("_", " ")
         table_rows += (
-            f"<tr><td>{r['run']}</td><td>{r['scenario']}</td>"
+            f"<tr><td>{r['iteration']}</td><td>{seq}</td>"
+            f"<td>{r['scenario']}</td>"
             f"<td>{r['category']}</td><td>{got}</td>"
             f"<td style='color:{badge};font-weight:600'>"
             f"{'✓' if r['correct'] else '✗'}</td></tr>\n"
+        )
+
+    iter_table = ""
+    for mi in iter_rows:
+        iter_table += (
+            f"<tr><td>Iteration {mi['iteration']}</td>"
+            f"<td>{mi['n_runs']}</td>"
+            f"<td>{mi['detection_rate']:.0f}%</td>"
+            f"<td>{mi['regression_rate']:.0f}%</td>"
+            f"<td>{mi['fp_rate']:.0f}%</td>"
+            f"<td>{mi['coverage']:.0f}%</td></tr>\n"
         )
 
     # Per-category regression tally for the chart (derived from the data).
@@ -168,7 +235,7 @@ def render(rows, m):
 <div class="wrap">
   <h1>Baseline-Aware Security Regression Dashboard</h1>
   <div class="sub">Target: DVWA &nbsp;·&nbsp; Scanner: Nuclei &nbsp;·&nbsp;
-    {m['n_runs']} experimental runs &nbsp;·&nbsp; Generated {now}</div>
+    {m['n_runs']} runs across {n_iterations} iteration(s) &nbsp;·&nbsp; Generated {now}</div>
 
   <div class="cards">
     <div class="card"><div class="label">Detection Rate</div>
@@ -180,9 +247,9 @@ def render(rows, m):
     <div class="card"><div class="label">False-Positive Rate</div>
       <div class="value good">{m['fp_rate']:.0f}%</div>
       <div class="note">no false regressions</div></div>
-    <div class="card"><div class="label">Avg Scan Time</div>
-      <div class="value">{m['exec_ms']:.0f}<span style="font-size:16px"> ms</span></div>
-      <div class="note">per scan cycle</div></div>
+    <div class="card"><div class="label">Avg Validation Time</div>
+      <div class="value">{m['exec_ms']:.2f}<span style="font-size:16px"> ms</span></div>
+      <div class="note">per regression run</div></div>
     <div class="card"><div class="label">Regression Coverage</div>
       <div class="value good">{m['coverage']:.0f}%</div>
       <div class="note">remediated re-verified</div></div>
@@ -195,9 +262,19 @@ def render(rows, m):
       <canvas id="outcomeChart" height="200"></canvas></div>
   </div>
 
-  <div class="panel"><h2>Experimental Runs</h2>
+  <div class="panel" style="margin-bottom:32px"><h2>Results by Iteration</h2>
     <table>
-      <thead><tr><th>Run</th><th>Scenario</th><th>Category</th>
+      <thead><tr><th>Iteration</th><th>Runs</th><th>Detection</th>
+        <th>Regression</th><th>False Positive</th><th>Coverage</th></tr></thead>
+      <tbody>
+      {iter_table}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel"><h2>All Experimental Runs</h2>
+    <table>
+      <thead><tr><th>Iter</th><th>Run</th><th>Scenario</th><th>Category</th>
         <th>Classification</th><th>Correct</th></tr></thead>
       <tbody>
       {table_rows}
@@ -237,15 +314,18 @@ new Chart(document.getElementById('outcomeChart'), {{
 
 
 def main():
-    if not Path(DB).exists():
-        print(f"Database not found: {DB}")
+    rows, n_iterations, db_paths = load_dataset()
+    if not rows:
+        print("No experiment data found. Run the experiment first.")
         return
-    rows = load_rows(DB)
+    iter_rows = per_iteration(rows)
     rows, metrics = compute(rows)
-    html = render(rows, metrics)
+    avg = avg_duration_ms(db_paths)
+    metrics["exec_ms"] = avg if avg is not None else AVG_SCAN_MS
+    html = render(rows, metrics, iter_rows, n_iterations)
     Path(OUT).write_text(html)
     print(f"Dashboard written to {OUT}")
-    print(f"  {metrics['n_runs']} runs, "
+    print(f"  {metrics['n_runs']} runs across {n_iterations} iteration(s), "
           f"regression detection {metrics['regression_rate']:.0f}%, "
           f"false positives {metrics['fp_rate']:.0f}%")
 

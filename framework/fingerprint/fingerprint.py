@@ -1,12 +1,12 @@
-"Core fingerprint data structure shared across the framework."
+# Core fingerprint data structure shared across the framework.
 
 from dataclasses import dataclass, asdict
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 
 def _now_iso() -> str:
-    "Return the current UTC time as an ISO-8601 string."
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    "Return the current GMT+8 time as an ISO-8601 string."
+    return datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%dT%H:%M:%S+08:00")
 
 
 @dataclass

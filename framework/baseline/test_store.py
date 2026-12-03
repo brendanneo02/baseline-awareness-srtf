@@ -1,5 +1,3 @@
-"Tests for the baseline store using a temporary database."
-
 import tempfile
 import os
 

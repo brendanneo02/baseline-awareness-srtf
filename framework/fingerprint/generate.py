@@ -1,4 +1,4 @@
-"Command-line driver to generate fingerprints from scanner reports."
+# Command-line driver to generate fingerprints from scanner reports.
 
 import argparse
 import json

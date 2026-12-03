@@ -9,4 +9,9 @@ venv/
 results/raw/
 .vscode/settings.json
 results/**/*.sqlite3
+results/raw/
 results/experiments/*-scan.jsonl
+results/experiments/**/*-scan.jsonl
+scratch/stage4/*.jsonl
+results/experiments/iterations/*.log
+scratch/stage4/test_manual_session.py

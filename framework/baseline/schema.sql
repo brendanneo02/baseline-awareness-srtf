@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS scan_runs (
     scanner TEXT NOT NULL,
     started_at TEXT NOT NULL,
     completed_at TEXT,
-    scenario_label TEXT
+    scenario_label TEXT,
+    duration_ms REAL
 );
 
 CREATE TABLE IF NOT EXISTS scan_results (
